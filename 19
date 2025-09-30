@@ -1,0 +1,84 @@
+import React, { useState, useRef, useEffect, useContext } from 'react';
+import { Send, BotMessageSquare, LoaderCircle, Trash2 } from 'lucide-react';
+import { ChatContext } from '../contexts/ChatContext';
+
+export function ChatInterface() {
+    const context = useContext(ChatContext);
+    if (!context) {
+        throw new Error('ChatInterface must be used within a ChatProvider');
+    }
+    const { messages, isLoading, askSuperManus, clearChat } = context;
+
+    const [input, setInput] = useState('');
+    const messagesEndRef = useRef<HTMLDivElement>(null);
+
+    const scrollToBottom = () => {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    };
+
+    useEffect(() => {
+        scrollToBottom();
+    }, [messages, isLoading]);
+
+    const handleSend = async () => {
+        if (input.trim() === '' || isLoading) return;
+        const question = input;
+        setInput('');
+        await askSuperManus(question);
+    };
+
+    return (
+        <div className="bg-slate-800 rounded-lg shadow-lg flex flex-col h-[70vh]">
+            <div className="p-4 border-b border-slate-700 flex justify-between items-center">
+                <h2 className="text-xl font-semibold text-white flex items-center gap-3">
+                    <BotMessageSquare className="text-cyan-400" />
+                    Consultar Super-Manus
+                </h2>
+                <button onClick={clearChat} className="p-2 rounded-md text-slate-400 hover:bg-slate-700 hover:text-white transition-colors" title="Limpar conversa">
+                    <Trash2 size={20} />
+                </button>
+            </div>
+            <div className="flex-1 p-4 overflow-y-auto space-y-4">
+                {messages.map((msg, index) => (
+                    <div key={index} className={`flex items-end gap-2 ${msg.sender === 'user' ? 'justify-end' : ''}`}>
+                        {msg.sender === 'bot' && (
+                            <div className="w-8 h-8 rounded-full bg-cyan-500 flex items-center justify-center flex-shrink-0">
+                                <BotMessageSquare size={20} className="text-white" />
+                            </div>
+                        )}
+                        <div className={`max-w-xl p-3 rounded-lg shadow ${msg.sender === 'user' ? 'bg-blue-600 text-white' : 'bg-slate-700 text-slate-200'}`}>
+                            <p className="whitespace-pre-wrap">{msg.text}{isLoading && msg.sender === 'bot' && index === messages.length - 1 ? '▋' : ''}</p>
+                        </div>
+                    </div>
+                ))}
+                 {isLoading && messages[messages.length - 1]?.sender === 'user' && (
+                    <div className="flex items-end gap-2">
+                         <div className="w-8 h-8 rounded-full bg-cyan-500 flex items-center justify-center flex-shrink-0">
+                            <LoaderCircle size={20} className="text-white animate-spin" />
+                        </div>
+                        <div className="max-w-md p-3 rounded-lg shadow bg-slate-700 text-slate-400">
+                            <p>Analisando... Unificando contextos...</p>
+                        </div>
+                    </div>
+                )}
+                <div ref={messagesEndRef} />
+            </div>
+            <div className="p-4 border-t border-slate-700">
+                <div className="flex items-center gap-2">
+                    <input
+                        type="text"
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+                        placeholder={isLoading ? "Aguardando resposta..." : "Pergunte ao Super-Manus..."}
+                        className="flex-1 bg-slate-700 border border-slate-600 rounded-md px-4 py-2 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500 transition-all"
+                        disabled={isLoading}
+                    />
+                    <button onClick={handleSend} className="bg-cyan-500 hover:bg-cyan-600 text-white font-bold p-3 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center w-12" disabled={!input.trim() || isLoading}>
+                       {isLoading ? <LoaderCircle size={20} className="animate-spin" /> : <Send size={20} />}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}

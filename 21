@@ -1,0 +1,39 @@
+import React from 'react';
+import { HardDrive, BrainCircuit, Cpu } from 'lucide-react';
+import { DashboardCard } from '../components/DashboardCard';
+
+const DashboardPage = () => {
+  return (
+    <>
+      <h1 className="text-3xl font-bold text-white mb-6">Dashboard CUBE-OS</h1>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <DashboardCard 
+          icon={<HardDrive className="text-cyan-400" />} 
+          title="Salas Ativas" 
+          value="3" 
+          description="VMs e Apps em execução" 
+        />
+        <DashboardCard 
+          icon={<BrainCircuit className="text-cyan-400" />} 
+          title="Agentes Online" 
+          value="5" 
+          description="Especialistas prontos" 
+        />
+        <DashboardCard 
+          icon={<Cpu className="text-cyan-400" />} 
+          title="Uso de CPU" 
+          value="34%" 
+          description="Média do sistema" 
+        />
+      </div>
+      <div className="bg-slate-800 p-8 rounded-lg shadow-lg">
+        <h2 className="text-2xl font-bold text-white mb-4">Bem-vindo à Singularidade</h2>
+        <p className="text-slate-300">
+          Este é o seu centro de comando para o CUBE-OS. A partir daqui, você pode monitorar o estado do sistema, interagir com agentes de IA, gerenciar suas salas de desenvolvimento e explorar a memória consolidada. Cada componente é um passo em direção à soberania digital.
+        </p>
+      </div>
+    </>
+  );
+};
+
+export default DashboardPage;

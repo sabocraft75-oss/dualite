@@ -1,0 +1,13 @@
+import React from 'react';
+import { ChatInterface } from '../components/ChatInterface';
+
+const SuperManusPage = () => {
+  return (
+    <>
+      <h1 className="text-3xl font-bold text-white mb-6">Interagir com Super-Manus</h1>
+      <ChatInterface />
+    </>
+  );
+};
+
+export default SuperManusPage;

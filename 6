@@ -1,0 +1,36 @@
+import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import { LayoutDashboard, BotMessageSquare, FolderKanban, BookUser } from 'lucide-react';
+import { Sidebar, SidebarItem } from './components/Sidebar';
+import { Header } from './components/Header';
+import DashboardPage from './pages/DashboardPage';
+import SuperManusPage from './pages/SuperManusPage';
+import SalasPage from './pages/SalasPage';
+import MemoriaPage from './pages/MemoriaPage';
+
+function App() {
+  return (
+    <div className="flex min-h-screen bg-slate-900 text-slate-200">
+      <Sidebar>
+        <SidebarItem icon={<LayoutDashboard size={20} />} text="Dashboard" to="/" />
+        <SidebarItem icon={<BotMessageSquare size={20} />} text="Super-Manus" to="/super-manus" />
+        <SidebarItem icon={<FolderKanban size={20} />} text="Salas" to="/salas" />
+        <SidebarItem icon={<BookUser size={20} />} text="Memória" to="/memoria" />
+      </Sidebar>
+
+      <main className="flex-1">
+        <Header />
+        <div className="p-6 md:p-8">
+          <Routes>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/super-manus" element={<SuperManusPage />} />
+            <Route path="/salas" element={<SalasPage />} />
+            <Route path="/memoria" element={<MemoriaPage />} />
+          </Routes>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default App;

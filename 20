@@ -1,0 +1,76 @@
+import React, { createContext, useState, ReactNode, useCallback } from 'react';
+import axios from 'axios';
+
+export interface Message {
+    sender: 'user' | 'bot';
+    text: string;
+}
+
+interface ChatContextType {
+    messages: Message[];
+    isLoading: boolean;
+    askSuperManus: (question: string) => Promise<void>;
+    clearChat: () => void;
+}
+
+export const ChatContext = createContext<ChatContextType | undefined>(undefined);
+
+const initialMessage: Message = { sender: 'bot', text: 'Olá, Manus. Como posso unificar o conhecimento para você hoje?' };
+
+export const ChatProvider = ({ children }: { children: ReactNode }) => {
+    const [messages, setMessages] = useState<Message[]>([initialMessage]);
+    const [isLoading, setIsLoading] = useState(false);
+
+    const addMessage = useCallback((message: Message) => {
+        setMessages(prev => [...prev, message]);
+    }, []);
+
+    const streamBotResponse = async (fullResponse: string) => {
+        const botMessagePlaceholder: Message = { sender: 'bot', text: '' };
+        setMessages(prev => [...prev, botMessagePlaceholder]);
+
+        for (let i = 0; i < fullResponse.length; i++) {
+            await new Promise(resolve => setTimeout(resolve, 30));
+            setMessages(prev => {
+                const newMessages = [...prev];
+                newMessages[newMessages.length - 1].text = fullResponse.substring(0, i + 1);
+                return newMessages;
+            });
+        }
+    };
+
+    const askSuperManus = async (question: string) => {
+        const userMessage = { sender: 'user' as const, text: question };
+        addMessage(userMessage);
+        setIsLoading(true);
+
+        try {
+            // A chamada de API real! Ela vai falhar por enquanto.
+            const response = await axios.post('/api/super-manus', { question });
+            const fullBotResponse = response.data.answer;
+            await streamBotResponse(fullBotResponse);
+        } catch (error) {
+            const errorResponse = { sender: 'bot' as const, text: 'Desculpe, ocorreu um erro ao tentar conectar com o núcleo do CUBE-OS. A ponte de comunicação pode estar offline.' };
+            addMessage(errorResponse);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    
+    const clearChat = () => {
+        setMessages([initialMessage]);
+    };
+
+    const value = {
+        messages,
+        isLoading,
+        askSuperManus,
+        clearChat
+    };
+
+    return (
+        <ChatContext.Provider value={value}>
+            {children}
+        </ChatContext.Provider>
+    );
+};
